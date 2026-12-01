@@ -1,0 +1,40 @@
+# Dependencies
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Build outputs
+dist
+build
+.out
+.next
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Git and IDE
+.git
+.gitignore
+.vscode
+.idea
+*.swp
+.DS_Store
+
+# Docker related
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Logs and temporary files
+*.log
+logs
+coverage
+.nyc_output
+tmp
+temp
+
+# Documentation
+README.md
+LICENSE
