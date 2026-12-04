@@ -1,0 +1,26 @@
+# .NET Build & Cache Folders
+bin/
+obj/
+out/
+publish/
+
+# Visual Studio & VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Node / Frontend Dependencies & Builds
+node_modules/
+dist/
+build/
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+appsettings.Development.json
+
+# OS & System Files
+.DS_Store
+Thumbs.db
