@@ -64,7 +64,7 @@ jobs:
           image-ref: ${{ steps.build-image.outputs.image }}
           format: table
           exit-code: '1'
-          ignore-unfixed: true
+          ignore-unfixed: false
           vuln-type: os,library
           severity: HIGH,CRITICAL
 
