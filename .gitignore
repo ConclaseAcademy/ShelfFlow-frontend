@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # .NET Build & Cache Folders
 bin/
 obj/
@@ -24,3 +25,13 @@ appsettings.Development.json
 # OS & System Files
 .DS_Store
 Thumbs.db
+=======
+node_modules
+dist
+*.tsbuildinfo
+.vite
+.vercel
+.env*
+# Local editor/agent config
+.claude/
+>>>>>>> frontend-app
