@@ -1,8 +1,7 @@
 # --- Build Stage ---
-# Uses a lightweight
-FROM nginx:alpine
+# Uses a lightweight Node.js 22 image and names this stage "builder"
+FROM node:22-alpine AS builder
 
-RUN apk update && apk upgrade --no-cache
 # Sets the working directory inside the container to /app
 WORKDIR /app
 
@@ -22,6 +21,8 @@ RUN npm run build
 # --- Production Stage ---
 # Starts a fresh, minimal Nginx web server image (discards Node.js and source code)
 FROM nginx:alpine
+
+RUN apk update && apk upgrade --no-cache
 
 # Replaces Nginx's default config with your custom SPA routing and caching rules
 COPY nginx.conf /etc/nginx/conf.d/default.conf
