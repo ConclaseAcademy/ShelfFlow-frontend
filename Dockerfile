@@ -1,7 +1,8 @@
 # --- Build Stage ---
-# Uses a lightweight Node.js 22 image and names this stage "builder"
-FROM node:22-alpine AS builder
+# Uses a lightweight
+FROM nginx:alpine
 
+RUN apk update && apk upgrade --no-cache
 # Sets the working directory inside the container to /app
 WORKDIR /app
 
