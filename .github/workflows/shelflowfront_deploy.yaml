@@ -125,7 +125,7 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: FRONTEND_IMAGE,AWS_REGION,ECR_REGISTRY
+          envs: AWS_REGION,ECR_REGISTRY
           script: |
             set -e
 
