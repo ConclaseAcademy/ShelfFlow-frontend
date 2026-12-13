@@ -17,8 +17,6 @@ jobs:
     if: vars.ENABLE_ADVANCED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs:
-      image: ${{ steps.publish.outputs.image }}
 
     steps:
       - name: Checkout frontend repository
@@ -64,14 +62,19 @@ jobs:
           ECR_REPOSITORY: ${{ vars.FRONTEND_ECR_REPOSITORY }}
           REPOSITORY: ${{ github.repository }}
         run: |
+          if [ -z "$ECR_REGISTRY" ] || [ -z "$ECR_REPOSITORY" ]; then
+            echo "Error: ECR_REGISTRY or FRONTEND_ECR_REPOSITORY is empty."
+            exit 1
+          fi
           IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY"
           VERSION=$(node -p "JSON.parse(require('fs').readFileSync('package.json')).version")
           echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           docker build \
-            --label "org.opencontainers.image.source=https://github.com/$REPOSITORY" \
+            --label "org.opencontainers.image.source=https://github.com" \
             -t "$IMAGE:$GITHUB_SHA" \
-            -t "$IMAGE:$VERSION-$GITHUB_SHA" .
+            -t "$IMAGE:$VERSION-$GITHUB_SHA" \
+            -t "$IMAGE:latest" .
 
       - name: Scan frontend image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
@@ -87,18 +90,16 @@ jobs:
         if: always()
         run: rm -f trivy_envs.txt
 
-      - name: Push frontend image to Amazon ECR and record digest
-        id: publish
+      - name: Push frontend image to Amazon ECR
         run: |
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:$VERSION-$GITHUB_SHA"
-          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")
-          echo "image=$DIGEST" >> "$GITHUB_OUTPUT"
-          printf '### Release\nImage: `%s`\nCommit: `%s`\n' "$DIGEST" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          docker push "$IMAGE:latest"
+          printf '### Release\nImage: `%s:latest`\nCommit: `%s`\n' "$IMAGE" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     needs: release
-    if: vars.ENABLE_DEPLOY == 'true'
+    if: needs.release.result == 'success' && vars.ENABLE_DEPLOY == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: production
@@ -115,17 +116,16 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Deploy the published digest to EC2
+      - name: Deploy latest frontend image to EC2
         uses: appleboy/ssh-action@v1.0.3
         env:
-          FRONTEND_IMAGE: ${{ needs.release.outputs.image }}
           AWS_REGION: ${{ vars.AWS_REGION }}
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
-          envs: FRONTEND_IMAGE,AWS_REGION,ECR_REGISTRY
+          envs: AWS_REGION,ECR_REGISTRY
           script: |
             set -e
 
@@ -133,10 +133,10 @@ jobs:
 
             aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$ECR_REGISTRY"
 
-            docker pull "$FRONTEND_IMAGE"
+            docker compose -f docker-compose.yml pull frontend
 
-            FRONTEND_IMAGE="$FRONTEND_IMAGE" docker compose -f docker-compose.yml up -d
+            docker compose -f docker-compose.yml up -d
 
             docker image prune -f
 
-            echo "Frontend deployment completed successfully with $FRONTEND_IMAGE"
+            echo "Frontend deployment completed successfully!"
