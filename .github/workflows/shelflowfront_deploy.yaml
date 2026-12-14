@@ -135,7 +135,7 @@ jobs:
 
             docker compose -f docker-compose.yml pull frontend
 
-            docker compose -f docker-compose.yml up -d
+            docker compose -f docker-compose.yml up -d frontend
 
             docker image prune -f
 
