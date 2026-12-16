@@ -14,6 +14,9 @@ RUN npm ci
 # Copies the rest of your frontend source code into /app
 COPY . .
 
+ARG VITE_API_URL=/api
+ENV VITE_API_URL=$VITE_API_URL
+
 # Compiles and bundles the app into static production files (/app/dist)
 RUN npm run build
 
